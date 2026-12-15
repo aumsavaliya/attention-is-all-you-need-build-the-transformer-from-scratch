@@ -34,8 +34,11 @@ def decode_ids_to_tokens(ids, id_to_token):
     import torch.nn.functional as F
     return [id_to_token[int(i)] for i in ids]
 
-# Step 5 - pad_id_sequence (not yet solved)
-# TODO: implement
+# Step 5 - pad_id_sequence
+def pad_id_sequence(ids, max_len, pad_id):
+    import torch
+    import torch.nn.functional as F
+    return list(ids[:max_len]) + [pad_id] * max(0, max_len - len(ids))
 
 # Step 6 - stack_padded_sequences_to_batch (not yet solved)
 # TODO: implement
