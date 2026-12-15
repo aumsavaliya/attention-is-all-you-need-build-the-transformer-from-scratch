@@ -22,8 +22,11 @@ def build_id_to_token_vocab(token_to_id):
     import torch.nn.functional as F
     return {idx: token for token, idx in token_to_id.items()}
 
-# Step 3 - encode_sentence_to_ids (not yet solved)
-# TODO: implement
+# Step 3 - encode_sentence_to_ids
+def encode_sentence_to_ids(sentence, token_to_id, unk_token='<unk>'):
+    import torch
+    import torch.nn.functional as F
+    return [token_to_id[t] if t in token_to_id else token_to_id[unk_token] for t in sentence.split()]
 
 # Step 4 - decode_ids_to_tokens (not yet solved)
 # TODO: implement
