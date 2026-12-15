@@ -28,8 +28,11 @@ def encode_sentence_to_ids(sentence, token_to_id, unk_token='<unk>'):
     import torch.nn.functional as F
     return [token_to_id[t] if t in token_to_id else token_to_id[unk_token] for t in sentence.split()]
 
-# Step 4 - decode_ids_to_tokens (not yet solved)
-# TODO: implement
+# Step 4 - decode_ids_to_tokens
+def decode_ids_to_tokens(ids, id_to_token):
+    import torch
+    import torch.nn.functional as F
+    return [id_to_token[int(i)] for i in ids]
 
 # Step 5 - pad_id_sequence (not yet solved)
 # TODO: implement
