@@ -447,14 +447,27 @@ import torch
 def build_uniform_smoothing_distribution(shape, vocab_size, epsilon):
     return torch.full(shape, epsilon / (vocab_size - 2), dtype=torch.float32)
 
-# Step 59 - set_confidence_on_gold_tokens (not yet solved)
-# TODO: implement
+# Step 59 - set_confidence_on_gold_tokens
+import torch
 
-# Step 60 - zero_pad_column_and_pad_token_rows (not yet solved)
-# TODO: implement
+def set_confidence_on_gold_tokens(smoothed_distribution, gold_token_ids, confidence):
+    return smoothed_distribution.scatter(-1, gold_token_ids.unsqueeze(-1), float(confidence))
 
-# Step 61 - compute_label_smoothed_kl_loss (not yet solved)
-# TODO: implement
+# Step 60 - zero_pad_column_and_pad_token_rows
+import torch
+
+def zero_pad_column_and_pad_token_rows(smoothed_distribution, gold_token_ids, pad_id):
+    targets = smoothed_distribution.clone()
+    targets[..., pad_id] = 0
+    return targets.masked_fill((gold_token_ids == pad_id).unsqueeze(-1), 0)
+
+# Step 61 - compute_label_smoothed_kl_loss
+import torch
+
+def compute_label_smoothed_kl_loss(log_probabilities, smoothed_distribution):
+    active = smoothed_distribution > 0
+    p = smoothed_distribution[active]
+    return (p * (p.log() - log_probabilities[active])).sum()
 
 # Step 62 - average_loss_over_non_pad_tokens (not yet solved)
 # TODO: implement
