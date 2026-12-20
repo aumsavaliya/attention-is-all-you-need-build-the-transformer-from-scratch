@@ -202,11 +202,17 @@ def split_qkv_into_heads(q, k, v, num_heads):
     return tuple(transpose_heads_before_sequence(split_last_dim_into_heads(t, num_heads))
                  for t in (q, k, v))
 
-# Step 29 - multi_head_scaled_dot_product_attention (not yet solved)
-# TODO: implement
+# Step 29 - multi_head_scaled_dot_product_attention
+import torch
 
-# Step 30 - merge_heads_and_project_output (not yet solved)
-# TODO: implement
+def multi_head_scaled_dot_product_attention(q_h, k_h, v_h, mask=None):
+    return scaled_dot_product_attention(q_h, k_h, v_h, mask)
+
+# Step 30 - merge_heads_and_project_output
+import torch
+
+def merge_heads_and_project_output(context, w_o, b_o):
+    return apply_linear_projection(merge_heads_back_to_model_dim(context), w_o, b_o)
 
 # Step 31 - assemble_multi_head_attention_forward (not yet solved)
 # TODO: implement
