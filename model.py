@@ -100,11 +100,17 @@ import torch
 def add_positional_encoding_to_embeddings(embedded_batch, positional_encoding):
     return embedded_batch + positional_encoding[:embedded_batch.size(1)]
 
-# Step 14 - build_padding_mask (not yet solved)
-# TODO: implement
+# Step 14 - build_padding_mask
+import torch
 
-# Step 15 - build_causal_mask (not yet solved)
-# TODO: implement
+def build_padding_mask(token_ids, pad_id):
+    return token_ids.ne(pad_id)[:, None, None, :]
+
+# Step 15 - build_causal_mask
+import torch
+
+def build_causal_mask(seq_len):
+    return torch.ones(1, 1, seq_len, seq_len, dtype=torch.bool).tril()
 
 # Step 16 - combine_padding_and_causal_masks (not yet solved)
 # TODO: implement
