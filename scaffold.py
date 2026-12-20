@@ -5,15 +5,13 @@ Run this with: python scaffold.py
 Uses functions defined in model.py.
 """
 
-from model import *  # noqa: F401, F403 (pulls in your solution functions)
-
 """End-to-end demo of a from-scratch Transformer: build vocab, forward pass,
 a couple of training steps, and greedy/argmax next-token selection."""
 
 import numpy as np
 import torch
 
-from solution import (
+from model import (
     build_token_to_id_vocab, build_id_to_token_vocab,
     encode_sentence_to_ids, decode_ids_to_tokens,
     pad_id_sequence, stack_padded_sequences_to_batch,
