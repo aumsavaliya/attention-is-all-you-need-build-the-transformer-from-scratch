@@ -514,14 +514,22 @@ def apply_adam_bias_correction(m_t, v_t, beta1, beta2, step):
     with torch.no_grad():
         return m_t / (1 - beta1 ** step), v_t / (1 - beta2 ** step)
 
-# Step 68 - compute_adam_parameter_update (not yet solved)
-# TODO: implement
+# Step 68 - compute_adam_parameter_update
+import torch
+
+def compute_adam_parameter_update(m_hat, v_hat, learning_rate, epsilon):
+    with torch.no_grad():
+        return learning_rate * m_hat / (v_hat.sqrt() + epsilon)
 
 # Step 69 - apply_adam_step_to_all_parameters (not yet solved)
 # TODO: implement
 
-# Step 70 - zero_all_parameter_gradients (not yet solved)
-# TODO: implement
+# Step 70 - zero_all_parameter_gradients
+import torch
+
+def zero_all_parameter_gradients(parameter_list):
+    for parameter in parameter_list:
+        parameter.grad = None
 
 # Step 71 - compute_batch_training_loss (not yet solved)
 # TODO: implement
