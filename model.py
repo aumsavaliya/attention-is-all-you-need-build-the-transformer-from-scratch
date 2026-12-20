@@ -556,8 +556,17 @@ def compute_batch_training_loss(src_batch, tgt_batch, model_params, config):
     total = compute_label_smoothed_kl_loss(logp, probs)
     return average_loss_over_non_pad_tokens(total, tgt_batch, pad)
 
-# Step 72 - run_training_step_with_backprop (not yet solved)
-# TODO: implement
+# Step 72 - run_training_step_with_backprop
+import torch
+
+def run_training_step_with_backprop(src_batch, tgt_batch, parameter_list, model_params, optimizer_state, step_number, config):
+    zero_all_parameter_gradients(parameter_list)
+    loss = compute_batch_training_loss(src_batch, tgt_batch, model_params, config)
+    loss.backward()
+    lr = compute_noam_learning_rate(step_number, config['d_model'], config['warmup_steps'])
+    options = {key: config[key] for key in ('beta1', 'beta2', 'epsilon') if key in config}
+    apply_adam_step_to_all_parameters(parameter_list, optimizer_state, lr, **options)
+    return float(loss.detach().item())
 
 # Step 73 - run_training_loop_for_steps (not yet solved)
 # TODO: implement
