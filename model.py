@@ -162,14 +162,26 @@ def scaled_dot_product_attention(query, key, value, mask=None):
     weights = softmax_attention_weights(scores)
     return apply_attention_weights_to_values(weights, value), weights
 
-# Step 23 - split_last_dim_into_heads (not yet solved)
-# TODO: implement
+# Step 23 - split_last_dim_into_heads
+import torch
 
-# Step 24 - transpose_heads_before_sequence (not yet solved)
-# TODO: implement
+def split_last_dim_into_heads(tensor, num_heads):
+    batch, length, width = tensor.shape
+    if num_heads < 1 or width % num_heads:
+        raise ValueError('num_heads must divide d_model')
+    return tensor.reshape(batch, length, num_heads, width // num_heads)
 
-# Step 25 - merge_heads_back_to_model_dim (not yet solved)
-# TODO: implement
+# Step 24 - transpose_heads_before_sequence
+import torch
+
+def transpose_heads_before_sequence(split_tensor):
+    return split_tensor.transpose(1, 2)
+
+# Step 25 - merge_heads_back_to_model_dim
+import torch
+
+def merge_heads_back_to_model_dim(multi_head_tensor):
+    return multi_head_tensor.transpose(1, 2).contiguous().flatten(2)
 
 # Step 26 - apply_linear_projection (not yet solved)
 # TODO: implement
