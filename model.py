@@ -343,14 +343,32 @@ import torch
 def tie_output_projection_to_token_embeddings(token_embedding_weight):
     return token_embedding_weight.t()
 
-# Step 50 - apply_log_softmax_over_vocab (not yet solved)
-# TODO: implement
+# Step 50 - apply_log_softmax_over_vocab
+def apply_log_softmax_over_vocab(logits):
+    return logits.log_softmax(dim=-1)
 
 # Step 51 - run_transformer_forward (not yet solved)
 # TODO: implement
 
-# Step 52 - init_encoder_layer_parameters (not yet solved)
-# TODO: implement
+# Step 52 - init_encoder_layer_parameters
+import torch
+import math
+
+def init_encoder_layer_parameters(d_model, num_heads, d_ff):
+    def weight(rows, cols):
+        matrix = torch.empty(rows, cols, dtype=torch.float32)
+        return torch.nn.init.xavier_uniform_(matrix).requires_grad_()
+    
+    def bias(width):
+        return torch.zeros(width, dtype=torch.float32, requires_grad=True)
+    
+    params = {name: weight(d_model, d_model) for name in ('w_q', 'w_k', 'w_v', 'w_o')}
+    params.update(w1=weight(d_model, d_ff), b1=bias(d_ff),
+                  w2=weight(d_ff, d_model), b2=bias(d_model))
+    for prefix in ('attn', 'ffn'):
+        params[prefix + '_gamma'] = torch.ones(d_model, dtype=torch.float32, requires_grad=True)
+        params[prefix + '_beta'] = bias(d_model)
+    return params
 
 # Step 53 - init_decoder_layer_parameters (not yet solved)
 # TODO: implement
