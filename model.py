@@ -545,8 +545,16 @@ def zero_all_parameter_gradients(parameter_list):
     for parameter in parameter_list:
         parameter.grad = None
 
-# Step 71 - compute_batch_training_loss (not yet solved)
-# TODO: implement
+# Step 71 - compute_batch_training_loss
+def compute_batch_training_loss(src_batch, tgt_batch, model_params, config):
+    pad, eps = config['pad_id'], config['smoothing']
+    decoder_input = shift_targets_right_with_start_token(tgt_batch, config['start_id'])
+    logp = run_transformer_forward(src_batch, decoder_input, model_params, config['num_heads'], pad)
+    probs = build_uniform_smoothing_distribution(logp.shape, config['vocab_size'], eps).to(logp)
+    probs = set_confidence_on_gold_tokens(probs, tgt_batch, 1.0 - eps)
+    probs = zero_pad_column_and_pad_token_rows(probs, tgt_batch, pad)
+    total = compute_label_smoothed_kl_loss(logp, probs)
+    return average_loss_over_non_pad_tokens(total, tgt_batch, pad)
 
 # Step 72 - run_training_step_with_backprop (not yet solved)
 # TODO: implement
