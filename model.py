@@ -578,14 +578,21 @@ def run_training_loop_for_steps(batches, parameter_list, model_params, optimizer
         history.append(loss)
     return history
 
-# Step 74 - pick_next_token_by_argmax (not yet solved)
-# TODO: implement
+# Step 74 - pick_next_token_by_argmax
+import torch
 
-# Step 75 - compute_length_penalty (not yet solved)
-# TODO: implement
+def pick_next_token_by_argmax(final_step_logits):
+    return final_step_logits.argmax(dim=-1)
 
-# Step 76 - compute_candidate_scores (not yet solved)
-# TODO: implement
+# Step 75 - compute_length_penalty
+def compute_length_penalty(sequence_length, alpha):
+    return float(((5.0 + sequence_length) / 6.0) ** alpha)
+
+# Step 76 - compute_candidate_scores
+import torch
+
+def compute_candidate_scores(beam_scores, next_token_log_probs):
+    return beam_scores[:, None] + next_token_log_probs
 
 # Step 77 - select_top_k_candidates (not yet solved)
 # TODO: implement
