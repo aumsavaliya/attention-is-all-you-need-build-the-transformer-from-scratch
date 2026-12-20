@@ -568,8 +568,15 @@ def run_training_step_with_backprop(src_batch, tgt_batch, parameter_list, model_
     apply_adam_step_to_all_parameters(parameter_list, optimizer_state, lr, **options)
     return float(loss.detach().item())
 
-# Step 73 - run_training_loop_for_steps (not yet solved)
-# TODO: implement
+# Step 73 - run_training_loop_for_steps
+def run_training_loop_for_steps(batches, parameter_list, model_params, optimizer_state, num_steps, config):
+    history = []
+    for i in range(num_steps):
+        src, tgt = batches[i % len(batches)]
+        loss = run_training_step_with_backprop(
+            src, tgt, parameter_list, model_params, optimizer_state, i + 1, config)
+        history.append(loss)
+    return history
 
 # Step 74 - pick_next_token_by_argmax (not yet solved)
 # TODO: implement
