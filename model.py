@@ -282,8 +282,11 @@ def assemble_encoder_layer(x, layer_params, num_heads, src_mask):
     return encoder_layer_feed_forward_sublayer(
         x, p['w1'], p['b1'], p['w2'], p['b2'], p['ffn_gamma'], p['ffn_beta'])
 
-# Step 42 - stack_encoder_layers (not yet solved)
-# TODO: implement
+# Step 42 - stack_encoder_layers
+def stack_encoder_layers(x, encoder_layer_params_list, num_heads, src_mask):
+    for params in encoder_layer_params_list:
+        x = assemble_encoder_layer(x, params, num_heads, src_mask)
+    return x
 
 # Step 43 - decoder_layer_masked_self_attention_sublayer
 import torch
