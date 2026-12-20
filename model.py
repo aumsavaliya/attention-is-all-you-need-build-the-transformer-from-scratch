@@ -273,14 +273,24 @@ def encoder_layer_feed_forward_sublayer(x, w1, b1, w2, b2, gamma, beta):
     transformed = position_wise_feed_forward_network(x, w1, b1, w2, b2)
     return apply_residual_add_and_norm(x, transformed, gamma, beta)
 
-# Step 41 - assemble_encoder_layer (not yet solved)
-# TODO: implement
+# Step 41 - assemble_encoder_layer
+def assemble_encoder_layer(x, layer_params, num_heads, src_mask):
+    p = layer_params
+    x = encoder_layer_self_attention_sublayer(
+        x, p['w_q'], p['w_k'], p['w_v'], p['w_o'],
+        p['attn_gamma'], p['attn_beta'], num_heads, src_mask)
+    return encoder_layer_feed_forward_sublayer(
+        x, p['w1'], p['b1'], p['w2'], p['b2'], p['ffn_gamma'], p['ffn_beta'])
 
 # Step 42 - stack_encoder_layers (not yet solved)
 # TODO: implement
 
-# Step 43 - decoder_layer_masked_self_attention_sublayer (not yet solved)
-# TODO: implement
+# Step 43 - decoder_layer_masked_self_attention_sublayer
+import torch
+
+def decoder_layer_masked_self_attention_sublayer(y, w_q, w_k, w_v, w_o, gamma, beta, num_heads, tgt_mask):
+    attended = assemble_multi_head_attention_forward(y, y, y, w_q, w_k, w_v, w_o, num_heads, tgt_mask)
+    return apply_residual_add_and_norm(y, attended, gamma, beta)
 
 # Step 44 - decoder_layer_cross_attention_sublayer (not yet solved)
 # TODO: implement
