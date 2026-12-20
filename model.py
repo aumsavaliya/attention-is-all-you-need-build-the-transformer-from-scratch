@@ -594,14 +594,26 @@ import torch
 def compute_candidate_scores(beam_scores, next_token_log_probs):
     return beam_scores[:, None] + next_token_log_probs
 
-# Step 77 - select_top_k_candidates (not yet solved)
-# TODO: implement
+# Step 77 - select_top_k_candidates
+import torch
 
-# Step 78 - append_tokens_to_beam_sequences (not yet solved)
-# TODO: implement
+def select_top_k_candidates(candidate_scores, k):
+    scores, flat = torch.topk(candidate_scores.flatten(), k)
+    vocab_size = candidate_scores.size(-1)
+    return {'beam_indices': flat // vocab_size, 'token_ids': flat % vocab_size, 'scores': scores}
 
-# Step 79 - mark_finished_beams (not yet solved)
-# TODO: implement
+# Step 78 - append_tokens_to_beam_sequences
+import torch
+
+def append_tokens_to_beam_sequences(beam_sequences, beam_indices, token_ids):
+    parents = beam_sequences.index_select(0, beam_indices)
+    return torch.cat((parents, token_ids[:, None]), dim=1)
+
+# Step 79 - mark_finished_beams
+import torch
+
+def mark_finished_beams(token_ids, finished_flags, end_token_id):
+    return finished_flags | (token_ids == end_token_id)
 
 # Step 80 - select_best_finished_beam (not yet solved)
 # TODO: implement
