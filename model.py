@@ -470,14 +470,27 @@ def compute_label_smoothed_kl_loss(log_probabilities, smoothed_distribution):
     active = smoothed_distribution > 0
     return (smoothed_distribution[active] * -log_probabilities[active]).sum()
 
-# Step 62 - average_loss_over_non_pad_tokens (not yet solved)
-# TODO: implement
+# Step 62 - average_loss_over_non_pad_tokens
+import torch
 
-# Step 63 - compute_token_accuracy_ignoring_pad (not yet solved)
-# TODO: implement
+def average_loss_over_non_pad_tokens(total_loss, gold_token_ids, pad_id):
+    count = (gold_token_ids != pad_id).sum()
+    return torch.where(count > 0, total_loss / count.clamp_min(1), torch.zeros_like(total_loss))
 
-# Step 64 - initialize_adam_optimizer_state (not yet solved)
-# TODO: implement
+# Step 63 - compute_token_accuracy_ignoring_pad
+import torch
+
+def compute_token_accuracy_ignoring_pad(log_probabilities, gold_token_ids, pad_id):
+    valid = gold_token_ids != pad_id
+    correct = log_probabilities.argmax(-1).eq(gold_token_ids) & valid
+    return correct.sum().float() / valid.sum().clamp_min(1)
+
+# Step 64 - initialize_adam_optimizer_state
+import torch
+
+def initialize_adam_optimizer_state(parameter_list):
+    return {'m': [torch.zeros_like(p) for p in parameter_list],
+            'v': [torch.zeros_like(p) for p in parameter_list], 't': 0}
 
 # Step 65 - update_adam_first_moment (not yet solved)
 # TODO: implement
