@@ -327,14 +327,21 @@ def assemble_decoder_layer(y, encoder_output, layer_params, num_heads, src_mask,
     return decoder_layer_feed_forward_sublayer(
         y, p['w1'], p['b1'], p['w2'], p['b2'], p['ffn_gamma'], p['ffn_beta'])
 
-# Step 47 - stack_decoder_layers (not yet solved)
-# TODO: implement
+# Step 47 - stack_decoder_layers
+def stack_decoder_layers(y, encoder_output, decoder_layer_params_list, num_heads, src_mask, tgt_mask):
+    for params in decoder_layer_params_list:
+        y = assemble_decoder_layer(y, encoder_output, params, num_heads, src_mask, tgt_mask)
+    return y
 
-# Step 48 - apply_final_output_projection (not yet solved)
-# TODO: implement
+# Step 48 - apply_final_output_projection
+def apply_final_output_projection(decoder_output, output_projection_weight, output_projection_bias=None):
+    return apply_linear_projection(decoder_output, output_projection_weight, output_projection_bias)
 
-# Step 49 - tie_output_projection_to_token_embeddings (not yet solved)
-# TODO: implement
+# Step 49 - tie_output_projection_to_token_embeddings
+import torch
+
+def tie_output_projection_to_token_embeddings(token_embedding_weight):
+    return token_embedding_weight.t()
 
 # Step 50 - apply_log_softmax_over_vocab (not yet solved)
 # TODO: implement
