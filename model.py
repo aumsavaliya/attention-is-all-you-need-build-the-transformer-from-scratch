@@ -474,8 +474,9 @@ def compute_label_smoothed_kl_loss(log_probabilities, smoothed_distribution):
 import torch
 
 def average_loss_over_non_pad_tokens(total_loss, gold_token_ids, pad_id):
+    # A fully padded batch has zero summed loss after pad masking.
     count = (gold_token_ids != pad_id).sum()
-    return torch.where(count > 0, total_loss / count.clamp_min(1), torch.zeros_like(total_loss))
+    return total_loss / count.clamp_min(1)
 
 # Step 63 - compute_token_accuracy_ignoring_pad
 import torch
