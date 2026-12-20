@@ -223,11 +223,15 @@ def assemble_multi_head_attention_forward(query, key, value, w_q, w_k, w_v, w_o,
     context, _ = scaled_dot_product_attention(*heads, mask=mask)
     return merge_heads_and_project_output(context, w_o, None)
 
-# Step 32 - apply_ffn_first_linear_and_relu (not yet solved)
-# TODO: implement
+# Step 32 - apply_ffn_first_linear_and_relu
+def apply_ffn_first_linear_and_relu(x, w1, b1):
+    return (x @ w1 + b1).relu()
 
-# Step 33 - apply_ffn_second_linear (not yet solved)
-# TODO: implement
+# Step 33 - apply_ffn_second_linear
+import torch
+
+def apply_ffn_second_linear(hidden, w2, b2):
+    return hidden @ w2 + b2
 
 # Step 34 - position_wise_feed_forward_network (not yet solved)
 # TODO: implement
