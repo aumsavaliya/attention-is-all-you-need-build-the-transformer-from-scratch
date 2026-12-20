@@ -385,14 +385,49 @@ def init_encoder_layer_parameters(d_model, num_heads, d_ff):
         params[prefix + '_beta'] = bias(d_model)
     return params
 
-# Step 53 - init_decoder_layer_parameters (not yet solved)
-# TODO: implement
+# Step 53 - init_decoder_layer_parameters
+import torch
 
-# Step 54 - init_embedding_and_projection_parameters (not yet solved)
-# TODO: implement
+def init_decoder_layer_parameters(d_model, num_heads, d_ff):
+    def weight(rows, cols):
+        matrix = torch.empty(rows, cols, dtype=torch.float32)
+        return torch.nn.init.xavier_uniform_(matrix).requires_grad_()
+    
+    def bias(width):
+        return torch.zeros(width, dtype=torch.float32, requires_grad=True)
+    
+    params = {name: weight(d_model, d_model) for name in ('w_q_self', 'w_k_self', 'w_v_self', 'w_o_self',
+                                                            'w_q_cross', 'w_k_cross', 'w_v_cross', 'w_o_cross')}
+    params.update(w1=weight(d_model, d_ff), b1=bias(d_ff),
+                  w2=weight(d_ff, d_model), b2=bias(d_model))
+    for prefix in ('self', 'cross', 'ffn'):
+        params[prefix + '_gamma'] = torch.ones(d_model, dtype=torch.float32, requires_grad=True)
+        params[prefix + '_beta'] = bias(d_model)
+    return params
 
-# Step 55 - collect_model_parameters_into_list (not yet solved)
-# TODO: implement
+# Step 54 - init_embedding_and_projection_parameters
+import torch
+
+def init_embedding_and_projection_parameters(vocab_size, d_model, tie_weights=True):
+    def table():
+        weights = torch.randn(vocab_size, d_model, dtype=torch.float32) / d_model**0.5
+        return weights.requires_grad_()
+    src, tgt = table(), table()
+    return {'src_embedding': src, 'tgt_embedding': tgt,
+            'output_projection': tgt if tie_weights else table()}
+
+# Step 55 - collect_model_parameters_into_list
+import torch
+
+def collect_model_parameters_into_list(encoder_layer_params, decoder_layer_params, embedding_params):
+    seen = set()
+    params = []
+    for group in [*encoder_layer_params, *decoder_layer_params, embedding_params]:
+        for value in group.values():
+            if isinstance(value, torch.Tensor) and value.requires_grad and id(value) not in seen:
+                params.append(value)
+                seen.add(id(value))
+    return params
 
 # Step 56 - shift_targets_right_with_start_token (not yet solved)
 # TODO: implement
