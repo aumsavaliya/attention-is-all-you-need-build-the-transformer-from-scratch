@@ -315,8 +315,17 @@ def decoder_layer_feed_forward_sublayer(y, w1, b1, w2, b2, gamma, beta):
     transformed = position_wise_feed_forward_network(y, w1, b1, w2, b2)
     return apply_residual_add_and_norm(y, transformed, gamma, beta)
 
-# Step 46 - assemble_decoder_layer (not yet solved)
-# TODO: implement
+# Step 46 - assemble_decoder_layer
+def assemble_decoder_layer(y, encoder_output, layer_params, num_heads, src_mask, tgt_mask):
+    p = layer_params
+    y = decoder_layer_masked_self_attention_sublayer(
+        y, p['w_q_self'], p['w_k_self'], p['w_v_self'], p['w_o_self'],
+        p['self_gamma'], p['self_beta'], num_heads, tgt_mask)
+    y = decoder_layer_cross_attention_sublayer(
+        y, encoder_output, p['w_q_cross'], p['w_k_cross'], p['w_v_cross'], p['w_o_cross'],
+        p['cross_gamma'], p['cross_beta'], num_heads, src_mask)
+    return decoder_layer_feed_forward_sublayer(
+        y, p['w1'], p['b1'], p['w2'], p['b2'], p['ffn_gamma'], p['ffn_beta'])
 
 # Step 47 - stack_decoder_layers (not yet solved)
 # TODO: implement
