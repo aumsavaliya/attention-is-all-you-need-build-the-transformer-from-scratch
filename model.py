@@ -347,8 +347,23 @@ def tie_output_projection_to_token_embeddings(token_embedding_weight):
 def apply_log_softmax_over_vocab(logits):
     return logits.log_softmax(dim=-1)
 
-# Step 51 - run_transformer_forward (not yet solved)
-# TODO: implement
+# Step 51 - run_transformer_forward
+def run_transformer_forward(src_ids, tgt_ids, model_params, num_heads, pad_id):
+    p = model_params
+    d = p['src_embedding'].size(1)
+    pe = build_sinusoidal_positional_encoding(max(src_ids.size(1), tgt_ids.size(1)), d)
+    def embed(ids, table):
+        tokens = scale_embeddings_by_sqrt_d_model(table[ids], d)
+        return add_positional_encoding_to_embeddings(tokens, pe.to(tokens))
+    x = embed(src_ids, p['src_embedding'])
+    y = embed(tgt_ids, p['tgt_embedding'])
+    src_mask = build_padding_mask(src_ids, pad_id)
+    causal = build_causal_mask(tgt_ids.size(1)).to(tgt_ids.device)
+    tgt_mask = combine_padding_and_causal_masks(build_padding_mask(tgt_ids, pad_id), causal)
+    memory = stack_encoder_layers(x, p['encoder_layers'], num_heads, src_mask)
+    decoded = stack_decoder_layers(y, memory, p['decoder_layers'], num_heads, src_mask, tgt_mask)
+    logits = apply_final_output_projection(decoded, p['output_projection'])
+    return apply_log_softmax_over_vocab(logits)
 
 # Step 52 - init_encoder_layer_parameters
 import torch
