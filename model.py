@@ -183,14 +183,19 @@ import torch
 def merge_heads_back_to_model_dim(multi_head_tensor):
     return multi_head_tensor.transpose(1, 2).contiguous().flatten(2)
 
-# Step 26 - apply_linear_projection (not yet solved)
-# TODO: implement
+# Step 26 - apply_linear_projection
+def apply_linear_projection(x, weight, bias):
+    return x @ weight.transpose(-2, -1) + bias
 
 # Step 27 - project_to_query_key_value (not yet solved)
 # TODO: implement
 
-# Step 28 - split_qkv_into_heads (not yet solved)
-# TODO: implement
+# Step 28 - split_qkv_into_heads
+import torch
+
+def split_qkv_into_heads(q, k, v, num_heads):
+    return tuple(transpose_heads_before_sequence(split_last_dim_into_heads(t, num_heads))
+                 for t in (q, k, v))
 
 # Step 29 - multi_head_scaled_dot_product_attention (not yet solved)
 # TODO: implement
