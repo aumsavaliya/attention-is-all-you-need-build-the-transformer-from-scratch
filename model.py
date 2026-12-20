@@ -521,8 +521,22 @@ def compute_adam_parameter_update(m_hat, v_hat, learning_rate, epsilon):
     with torch.no_grad():
         return learning_rate * m_hat / (v_hat.sqrt() + epsilon)
 
-# Step 69 - apply_adam_step_to_all_parameters (not yet solved)
-# TODO: implement
+# Step 69 - apply_adam_step_to_all_parameters
+import torch
+
+def apply_adam_step_to_all_parameters(parameter_list, optimizer_state, learning_rate, beta1=0.9, beta2=0.98, epsilon=1e-9):
+    state = optimizer_state
+    state['t'] += 1
+    with torch.no_grad():
+        for i, p in enumerate(parameter_list):
+            if p.grad is None:
+                continue
+            m = update_adam_first_moment(state['m'][i], p.grad, beta1)
+            v = update_adam_second_moment(state['v'][i], p.grad, beta2)
+            state['m'][i], state['v'][i] = m, v
+            mh, vh = apply_adam_bias_correction(m, v, beta1, beta2, state['t'])
+            p.sub_(compute_adam_parameter_update(mh, vh, learning_rate, epsilon))
+    return state
 
 # Step 70 - zero_all_parameter_gradients
 import torch
