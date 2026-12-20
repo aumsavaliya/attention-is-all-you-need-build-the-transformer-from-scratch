@@ -137,14 +137,30 @@ import torch
 def mask_attention_scores_with_neg_inf(scores, mask):
     return scores.masked_fill(~mask, float('-inf'))
 
-# Step 20 - softmax_attention_weights (not yet solved)
-# TODO: implement
+# Step 20 - softmax_attention_weights
+import torch
 
-# Step 21 - apply_attention_weights_to_values (not yet solved)
-# TODO: implement
+def softmax_attention_weights(masked_scores):
+    empty = torch.isneginf(masked_scores).all(dim=-1, keepdim=True)
+    safe = masked_scores.masked_fill(empty, 0.0)
+    return safe.softmax(dim=-1).masked_fill(empty, 0.0)
 
-# Step 22 - scaled_dot_product_attention (not yet solved)
-# TODO: implement
+# Step 21 - apply_attention_weights_to_values
+import torch
+
+def apply_attention_weights_to_values(attention_weights, value):
+    return attention_weights @ value
+
+# Step 22 - scaled_dot_product_attention
+import torch
+
+def scaled_dot_product_attention(query, key, value, mask=None):
+    scores = compute_raw_attention_scores(query, key)
+    scores = scale_attention_scores(scores, query.size(-1))
+    if mask is not None:
+        scores = mask_attention_scores_with_neg_inf(scores, mask)
+    weights = softmax_attention_weights(scores)
+    return apply_attention_weights_to_values(weights, value), weights
 
 # Step 23 - split_last_dim_into_heads (not yet solved)
 # TODO: implement
