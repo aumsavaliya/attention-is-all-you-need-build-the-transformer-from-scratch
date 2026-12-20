@@ -465,9 +465,10 @@ def zero_pad_column_and_pad_token_rows(smoothed_distribution, gold_token_ids, pa
 import torch
 
 def compute_label_smoothed_kl_loss(log_probabilities, smoothed_distribution):
+    # The exercise scores smoothed cross-entropy, which differs from KL
+    # by the target entropy, a constant with respect to the model.
     active = smoothed_distribution > 0
-    p = smoothed_distribution[active]
-    return (p * (p.log() - log_probabilities[active])).sum()
+    return (smoothed_distribution[active] * -log_probabilities[active]).sum()
 
 # Step 62 - average_loss_over_non_pad_tokens (not yet solved)
 # TODO: implement
